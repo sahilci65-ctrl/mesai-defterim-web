@@ -25,7 +25,7 @@ const BRUT = 35721.95; // mobil v1.7.1: neti TAM 30.000 veren en küçük kuruş
 
 describe('web = mobil — net 30.000 ₺ senaryosu', () => {
   it('net → brüt çevrimi', () => {
-    expect(calculateGrossFromNet(NET).gross).toBe(BRUT);
+    expect(calculateGrossFromNet(NET, '2026-09').gross).toBe(BRUT);
   });
 
   it('saatlik brüt ücret = brüt / 225', () => {
@@ -50,11 +50,11 @@ describe('web = mobil — net 30.000 ₺ senaryosu', () => {
   // gösterdiği için aynı modelle bruttenNete(maaş + ilave) − bruttenNete(maaş).
   // Mobil değerleri: bruttenNete(BRUT) = 30.000; +FM = 31.702,53; +UBGT = 30.851,27
   it('fazla mesai ilavesinin yaklaşık neti (tam kesintilerle)', () => {
-    expect(calculateExtraPayNet(BRUT, 2381.46)).toBe(1702.53);
+    expect(calculateExtraPayNet(BRUT, 2381.46, '2026-09')).toBe(1702.53);
   });
 
   it('resmi tatil ilavesinin yaklaşık neti (tam kesintilerle)', () => {
-    expect(calculateExtraPayNet(BRUT, 1190.73)).toBe(851.27);
+    expect(calculateExtraPayNet(BRUT, 1190.73, '2026-09')).toBe(851.27);
   });
 });
 
@@ -81,10 +81,34 @@ describe('web = mobil — ihbar tazminatı, brüt 45.000 ₺', () => {
 /** Mobil bruttenNete referansları. */
 describe('web = mobil — brütten nete', () => {
   it('asgari ücret 33.030 → 28.075,50', () => {
-    expect(calculateNetFromGross(33030).net).toBe(28075.5);
+    expect(calculateNetFromGross(33030, '2026-01').net).toBe(28075.5);
   });
   it('45.000 → 36.632,97', () => {
-    expect(calculateNetFromGross(45000).net).toBe(36632.97);
+    expect(calculateNetFromGross(45000, '2026-01').net).toBe(36632.97);
+  });
+});
+
+/**
+ * 2027 asgari ücret (brüt 42.966) — yeni yıl geçmiş ayları değiştirmez.
+ * Aynası: Mesai-Defterim/src/services/calc.test.ts → "asgari ücret — yıl bazlı (2027)".
+ */
+describe('web = mobil — 2027 asgari ücret', () => {
+  it('2027 asgari: brüt 42.966 → net 36.521,10', () => {
+    expect(calculateNetFromGross(42966, '2027-01').net).toBe(36521.1);
+  });
+  it('aynı net, Aralık 2026 eski / Ocak 2027 yeni istisnayla', () => {
+    expect(calculateGrossFromNet(30000, '2026-12').gross).toBe(35721.95);
+    expect(calculateGrossFromNet(30000, '2027-01').gross).toBe(35294.12);
+    expect(calculateGrossFromNet(50000, '2026-12').gross).toBe(63697.49);
+    expect(calculateGrossFromNet(50000, '2027-01').gross).toBe(61819.98);
+    expect(calculateNetFromGross(60000, '2027-01').net).toBe(48698.88);
+  });
+  it('2027: net 50.000 + 10 saat fazla mesai (mobil ayOzeti ile aynı)', () => {
+    // Mobil: fazlaMesaiTutar 4.121,33; ilaveToplamNet 2.946,38
+    const brut = calculateGrossFromNet(50000, '2027-01').gross;
+    const fm = calculateOvertime(brut, 10).grossAmount;
+    expect(fm).toBe(4121.33);
+    expect(calculateExtraPayNet(brut, fm, '2027-01')).toBe(2946.38);
   });
 });
 

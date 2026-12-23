@@ -11,12 +11,13 @@ import {
   MINIMUM_WAGE,
   SGK_RATES,
   TAX_BRACKETS,
+  TAX_BRACKETS_YEAR,
   STAMP_TAX_RATE,
 } from '../constants/parameters';
 import { formatTL, formatInt, formatPercent } from '../utils/format';
 import { calculateNetFromGross } from '../utils/calc-web';
 
-// 2026 parametreleri (tek kaynak: constants/parameters.ts)
+// Güncel yıl parametreleri (tek kaynak: constants/parameters.ts)
 const minWageStr = formatInt(MINIMUM_WAGE);
 const sgkYuzde = formatPercent(SGK_RATES.employee, 0); // "14"
 const issizlikYuzde = formatPercent(SGK_RATES.unemployment, 0); // "1"
@@ -50,8 +51,8 @@ const faqItems = [
     answer: `${YEAR} brüt asgari ücreti ${minWageStr} TL'dir. Asgari ücrete isabet eden kısım gelir vergisi ve damga vergisinden muaftır; SGK ve işsizlik primi ise brütün tamamından kesilir. Bu yüzden asgari ücretlinin neti ${formatTL(asgariNet)} TL olur; daha yüksek maaşlarda vergi yalnızca asgari ücreti aşan kısım için hesaplanır.`,
   },
   {
-    question: `${YEAR} gelir vergisi dilimleri nelerdir?`,
-    answer: `${YEAR} gelir vergisi dilimleri: ${dilimAcik}. Gerçek bordroda vergi, yıl içinde biriken (kümülatif) matraha göre dilim dilim uygulanır. Bu hesaplayıcı ise sade bir tahmin için ilk dilimi (yüzde ${ilkDilimYuzde}) esas alır.`,
+    question: `${TAX_BRACKETS_YEAR} gelir vergisi dilimleri nelerdir?`,
+    answer: `${TAX_BRACKETS_YEAR} ücret gelirleri vergi dilimleri: ${dilimAcik}. Gerçek bordroda vergi, yıl içinde biriken (kümülatif) matraha göre dilim dilim uygulanır. Bu hesaplayıcı ise sade bir tahmin için ilk dilimi (yüzde ${ilkDilimYuzde}) esas alır.`,
   },
   {
     question: "Brüt artınca net neden daha az artıyor?",
@@ -88,8 +89,8 @@ const relatedTools = [
 ---
 
 <BaseLayout
-  title="Net-Brüt Maaş Hesaplama 2026 — Ücretsiz Online Çevirici"
-  description="Brütten nete, netten brüte çevir. 2026 gelir vergisi dilimleri, SGK primi ve damga vergisiyle net maaşını anında, ücretsiz ve gizli hesapla."
+  title={`Net-Brüt Maaş Hesaplama ${YEAR} — Ücretsiz Online Çevirici`}
+  description={`Brütten nete, netten brüte çevir. ${YEAR} asgari ücret istisnası, SGK primi ve damga vergisiyle net maaşını anında, ücretsiz ve gizli hesapla.`}
 >
   <Calculator
     title="Net-Brüt Maaş Çevirici"

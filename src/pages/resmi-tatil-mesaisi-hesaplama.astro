@@ -10,7 +10,7 @@ import { YEAR, MINIMUM_WAGE, DAYS_PER_MONTH_CALCULATION, STAMP_TAX_RATE } from '
 import { formatTL, formatInt, formatPercent } from '../utils/format';
 import { calculateExtraPayNet } from '../utils/calc-web';
 
-// 2026 parametreleri (tek kaynak: constants/parameters.ts)
+// Güncel yıl parametreleri (tek kaynak: constants/parameters.ts)
 const gunBolen = formatInt(DAYS_PER_MONTH_CALCULATION); // "30"
 const damgaYuzde = formatPercent(STAMP_TAX_RATE); // "0,759"
 
@@ -84,8 +84,8 @@ const relatedTools = [
 ---
 
 <BaseLayout
-  title="Resmi Tatil Mesaisi Ücreti Hesaplama 2026 — Ücretsiz Araç"
-  description="Aylık net maaşını ve çalıştığın resmi tatil gün sayısını gir; resmi tatil mesaisi ek ücretini ve yaklaşık netini 2026 değerleriyle anında hesapla."
+  title={`Resmi Tatil Mesaisi Ücreti Hesaplama ${YEAR} — Ücretsiz Araç`}
+  description={`Aylık net maaşını ve çalıştığın resmi tatil gün sayısını gir; resmi tatil mesaisi ek ücretini ve yaklaşık netini ${YEAR} değerleriyle anında hesapla.`}
 >
   <Calculator
     title="Resmi Tatil Mesaisi Hesaplayıcı"

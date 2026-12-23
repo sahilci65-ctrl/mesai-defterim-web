@@ -12,7 +12,7 @@ import {
   WORKING_DAYS_PER_MONTH,
   DAYS_PER_MONTH_CALCULATION,
   DAYS_PER_WEEK,
-  MINIMUM_WAGE,
+  getMinimumWage,
 } from '../constants/parameters';
 
 // Kurus hassasiyetine yuvarlama (mobil calc.ts yuvarla ile ayni)
@@ -35,8 +35,11 @@ function round2(n: number): number {
 // Brüt maaştan net maaş hesapla — mobil bruttenNete ile BIREBIR ayni islem
 // sirasi: ara degerler yuvarlanmaz, yalniz ciktilar yuvarlanir. (Eskiden SGK
 // vergiden once yuvarlaniyordu; bu mobil ile kurusluk ayrisma yaratiyordu.)
+// `date` ('YYYY-MM...'): istisnanin hangi yilin asgari ucretiyle hesaplanacagi
+// (mobil bruttenNete(brut, tarih)); verilmezse en guncel yil.
 export function calculateNetFromGross(
-  grossIncome: number
+  grossIncome: number,
+  date?: string
 ): {
   gross: number;
   sgkDeduction: number;
@@ -50,11 +53,12 @@ export function calculateNetFromGross(
   const taxableIncome = grossIncome - sgk - unemployment;
 
   // Gelir vergisi: tek dilim, asgari ucret matrahi istisna
-  const exemptBase = MINIMUM_WAGE * (1 - SGK_RATES.employee - SGK_RATES.unemployment);
+  const minimumWage = getMinimumWage(date);
+  const exemptBase = minimumWage * (1 - SGK_RATES.employee - SGK_RATES.unemployment);
   const incomeTax = Math.max(0, (taxableIncome - exemptBase) * TAX_BRACKETS[0]!.rate);
 
   // Damga vergisi: asgari ücreti aşan kısma
-  const stampTax = Math.max(0, (grossIncome - MINIMUM_WAGE) * STAMP_TAX_RATE);
+  const stampTax = Math.max(0, (grossIncome - minimumWage) * STAMP_TAX_RATE);
 
   const net = round2(grossIncome - sgk - unemployment - incomeTax - stampTax);
 
@@ -69,7 +73,8 @@ export function calculateNetFromGross(
 
 // Net maaştan brüt maaş hesapla (iteratif çözüm)
 export function calculateGrossFromNet(
-  netIncome: number
+  netIncome: number,
+  date?: string
 ): {
   gross: number;
   sgkDeduction: number;
@@ -87,7 +92,7 @@ export function calculateGrossFromNet(
 
   for (let i = 0; i < 60; i++) {
     const mid = (low + high) / 2;
-    if (calculateNetFromGross(mid).net < netIncome) {
+    if (calculateNetFromGross(mid, date).net < netIncome) {
       low = mid;
     } else {
       high = mid;
@@ -95,10 +100,10 @@ export function calculateGrossFromNet(
   }
 
   let gross = Math.ceil(high * 100 - 1e-6) / 100;
-  while (calculateNetFromGross(gross).net < netIncome) {
+  while (calculateNetFromGross(gross, date).net < netIncome) {
     gross = round2(gross + 0.01);
   }
-  return calculateNetFromGross(gross);
+  return calculateNetFromGross(gross, date);
 }
 
 // İki 'YYYY-MM-DD' tarihi arasındaki takvim günü (saat dilimi etkisiz) — mobil gunFarki
@@ -282,10 +287,14 @@ export function calculatePublicHolidayWork(
 // Mobil özet ekranı "yaklaşık net" satırını bruttenNete(maaş + ilaveler) ile
 // gösterir; web yalnız ilaveyi hesapladığı için aynı modelle ilavenin nete
 // katkısını verir: net(maaş + ilave) − net(maaş).
-export function calculateExtraPayNet(monthlyGrossIncome: number, extraGross: number): number {
+export function calculateExtraPayNet(
+  monthlyGrossIncome: number,
+  extraGross: number,
+  date?: string
+): number {
   if (extraGross <= 0) return 0;
-  const withExtra = calculateNetFromGross(monthlyGrossIncome + extraGross).net;
-  const without = calculateNetFromGross(monthlyGrossIncome).net;
+  const withExtra = calculateNetFromGross(monthlyGrossIncome + extraGross, date).net;
+  const without = calculateNetFromGross(monthlyGrossIncome, date).net;
   return round2(withExtra - without);
 }
 

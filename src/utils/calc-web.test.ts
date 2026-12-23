@@ -26,12 +26,12 @@ describe('Brüt-Net Dönüşümü', () => {
   // testler SGK'yi yalniz asgari ustune uyguluyordu ve mobil uygulamayla
   // ayrisiyordu.
   it('SGK kesintisi tam brüt üzerinden %15 uygulanır', () => {
-    expect(calculateNetFromGross(33030).sgkDeduction).toBeCloseTo(33030 * 0.15, 2);
+    expect(calculateNetFromGross(42966).sgkDeduction).toBeCloseTo(42966 * 0.15, 2);
     expect(calculateNetFromGross(50000).sgkDeduction).toBeCloseTo(50000 * 0.15, 2);
   });
 
   it('asgari ücret düzeyinde gelir ve damga vergisi çıkmaz (istisna)', () => {
-    const asgari = calculateNetFromGross(33030);
+    const asgari = calculateNetFromGross(42966); // güncel (2027) asgari ücret
 
     expect(asgari.incomeTax).toBe(0);
     expect(asgari.stampTax).toBe(0);

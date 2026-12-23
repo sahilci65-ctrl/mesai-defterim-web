@@ -1,20 +1,41 @@
-// 2026 Türkiye ücret parametreleri
-// Her yıl güncellenir; tüm hesaplamalar buradan beslenme
+// Türkiye ücret parametreleri — her yıl güncellenir; tüm hesaplamalar buradan beslenir.
 
-export const YEAR = 2026;
+// Resmi asgari ücretler — YIL BAZLI. Mobil uygulamayla (calc.ts ASGARI_UCRETLER)
+// AYNI değerler olmalı — ikisi ayrışırsa net/brüt sonuçları tutmaz.
+// Gelir/damga vergisi istisnası o yılın brüt asgari ücretiyle hesaplanır.
+// Yeni yıl açıklanınca tek satır eklenir.
+export const MINIMUM_WAGES: { year: number; gross: number; net: number }[] = [
+  { year: 2026, gross: 33030, net: 28075.5 },
+  // 22.12.2026'da açıklandı, 01.01.2027'den itibaren geçerli.
+  { year: 2027, gross: 42966, net: 36521.1 },
+];
 
-// Asgari ücret (brüt aylık)
-// 2026 brüt asgari ücret. Mobil uygulamayla (calc.ts ASGARI_UCRET_2026)
-// AYNI değer olmalı — ikisi ayrışırsa net/brüt sonuçları tutmaz.
-export const MINIMUM_WAGE = 33030; // TL — 2026 brüt asgari ücret
+// Verilen tarihin ('YYYY-MM' / 'YYYY-MM-DD') yılının brüt asgari ücreti.
+// Mobil asgariUcret ile aynı: tablo dışı → en yakın uç; tarihsiz → en son yıl.
+export function getMinimumWage(date?: string): number {
+  const first = MINIMUM_WAGES[0]!;
+  const last = MINIMUM_WAGES[MINIMUM_WAGES.length - 1]!;
+  if (!date) return last.gross;
+  const year = Number(date.slice(0, 4));
+  const found = MINIMUM_WAGES.find((m) => m.year === year);
+  return (found ?? (year < first.year ? first : last)).gross;
+}
 
-// Gelir vergisi dilimleri (2026 — enflasyona göre ayarlanmış)
-// Kümülatif matrah esası
+// Sayfa metinlerinin yılı ve asgari ücreti: en güncel yıl.
+export const YEAR = MINIMUM_WAGES[MINIMUM_WAGES.length - 1]!.year;
+export const MINIMUM_WAGE = MINIMUM_WAGES[MINIMUM_WAGES.length - 1]!.gross; // TL — güncel brüt asgari ücret
+
+// Gelir vergisi dilimleri — ÜCRET gelirleri, kümülatif matrah esası.
+// Resmî: 332 Seri No.lu GV Genel Tebliği (RG 31.12.2025). Hesap yalnız ilk
+// dilimin oranını kullanır (tek dilim varsayımı, mobil ile aynı); tablo net-brüt
+// sayfasındaki SSS metni içindir. 2027 tebliği yayımlanınca güncellenir.
+export const TAX_BRACKETS_YEAR = 2026;
 export const TAX_BRACKETS = [
-  { limit: 95000, rate: 0.15 },    // 0-95.000: %15
-  { limit: 540000, rate: 0.2 },    // 95.001-540.000: %20
-  { limit: 1800000, rate: 0.27 },  // 540.001-1.800.000: %27
-  { limit: Infinity, rate: 0.35 }, // 1.800.001+: %35
+  { limit: 190000, rate: 0.15 },   // 0-190.000: %15
+  { limit: 400000, rate: 0.2 },    // 190.001-400.000: %20
+  { limit: 1500000, rate: 0.27 },  // 400.001-1.500.000: %27
+  { limit: 5300000, rate: 0.35 },  // 1.500.001-5.300.000: %35
+  { limit: Infinity, rate: 0.4 },  // 5.300.001+: %40
 ];
 
 // SGK sosyal sigorta işçi payları

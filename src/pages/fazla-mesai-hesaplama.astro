@@ -17,7 +17,7 @@ import {
 import { formatTL, formatInt, formatPercent } from '../utils/format';
 import { calculateExtraPayNet } from '../utils/calc-web';
 
-// 2026 parametreleri (tek kaynak: constants/parameters.ts)
+// Güncel yıl parametreleri (tek kaynak: constants/parameters.ts)
 const saatBolen = formatInt(WORKING_DAYS_PER_MONTH); // "225"
 const carpan = OVERTIME_MULTIPLIER.toLocaleString('tr-TR'); // "1,5"
 const artisYuzde = formatPercent(OVERTIME_MULTIPLIER - 1, 0); // "50"
@@ -95,8 +95,8 @@ const relatedTools = [
 ---
 
 <BaseLayout
-  title="Fazla Mesai Ücreti Hesaplama 2026 — Ücretsiz Online Araç"
-  description="Aylık net maaşını ve fazla mesai saatini gir; İş Kanunu m.41'e göre 1,5 kat fazla mesai ücretini ve yaklaşık netini 2026 değerleriyle anında hesapla."
+  title={`Fazla Mesai Ücreti Hesaplama ${YEAR} — Ücretsiz Online Araç`}
+  description={`Aylık net maaşını ve fazla mesai saatini gir; İş Kanunu m.41'e göre 1,5 kat fazla mesai ücretini ve yaklaşık netini ${YEAR} değerleriyle anında hesapla.`}
 >
   <Calculator
     title="Fazla Mesai Ücreti Hesaplayıcı"
