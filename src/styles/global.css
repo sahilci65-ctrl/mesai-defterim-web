@@ -1,71 +1,106 @@
-/* Token'ları CSS custom properties olarak tanımla */
+/* Başlık yazı tipi — kendi sunucumuzdan (tek harici aile, latin + Türkçe karakterler) */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Token'lar — uygulamayla ortak kimlik (src/styles/tokens.ts ile aynı) */
 :root {
-  /* Renk token'ları */
-  --color-primary: #003D7A;
-  --color-primary-light: #004C99;
-  --color-primary-dark: #002451;
+  /* Marka */
+  --color-night: #0D1D40;        /* gece laciverti: koyu zeminler */
+  --color-ink: #242B7D;          /* mürekkep laciverti: uygulamanın ana rengi */
+  --color-ink-soft: #3A43A8;
+  --color-amber: #EE8A00;        /* vardiya turuncusu: ek kazanç vurgusu */
+  --color-amber-soft: #FFE2B8;
+  --color-badge: #4A3A1C;        /* takvimdeki mesai rozeti */
+  --color-paper: #F4F5FB;        /* açık zemin */
+  --color-line: #DFE2EE;
 
-  --color-success: #10B981;
-  --color-success-light: #34D399;
-  --color-success-dark: #059669;
+  /* Eski adlar (sayfalar bunları kullanıyor) */
+  --color-primary: var(--color-ink);
+  --color-primary-light: var(--color-ink-soft);
+  --color-primary-dark: var(--color-night);
 
-  --color-danger: #EF4444;
-  --color-danger-light: #F87171;
-  --color-danger-dark: #DC2626;
+  --color-success: #1E7B34;
+  --color-success-light: #2E9A48;
+  --color-success-dark: #17622A;
 
-  --color-gray-50: #F9FAFB;
-  --color-gray-100: #F3F4F6;
-  --color-gray-200: #E5E7EB;
-  --color-gray-300: #D1D5DB;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7280;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #111827;
+  --color-danger: #C62828;
+  --color-danger-light: #E35353;
+  --color-danger-dark: #A11F1F;
+
+  --color-gray-50: #F7F8FC;
+  --color-gray-100: #EEF0F7;
+  --color-gray-200: #DFE2EE;
+  --color-gray-300: #C9CDDE;
+  --color-gray-400: #9AA0BA;
+  --color-gray-500: #6A7090;
+  --color-gray-600: #4F5573;
+  --color-gray-700: #393E5A;
+  --color-gray-800: #252A45;
+  --color-gray-900: #141831;
 
   --color-background: #FFFFFF;
-  --color-surface: #F9FAFB;
-  --color-text: #1F2937;
-  --color-text-secondary: #6B7280;
-  --color-border: #E5E7EB;
+  --color-surface: var(--color-paper);
+  --color-text: #1A1F36;
+  --color-text-secondary: #555B78;
+  --color-border: var(--color-line);
 
   /* Tipografi */
   --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", var(--font-family-sans);
 
   --font-size-xs: 12px;
   --font-size-sm: 14px;
-  --font-size-base: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 30px;
-  --font-size-4xl: 36px;
+  --font-size-base: 17px;
+  --font-size-lg: 19px;
+  --font-size-xl: 21px;
+  --font-size-2xl: 26px;
+  --font-size-3xl: 32px;
+  --font-size-4xl: 40px;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  --line-height-tight: 1.25;
+  --line-height-tight: 1.15;
   --line-height-normal: 1.5;
-  --line-height-relaxed: 1.75;
+  --line-height-relaxed: 1.7;
 
-  /* Spacing */
+  /* Boşluk */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
   --space-2xl: 48px;
-  --space-3xl: 64px;
+  --space-3xl: 72px;
 
-  /* Touch target */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --content-width: 1120px;
   --touch-target: 48px;
+
+  --shadow-card: 0 1px 2px rgba(13, 29, 64, 0.06), 0 8px 24px rgba(13, 29, 64, 0.06);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Reset */
 *,
 *::before,
 *::after {
@@ -74,11 +109,12 @@
   padding: 0;
 }
 
-/* Body ve temel stiller */
 html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -90,45 +126,39 @@ body {
   min-height: 100vh;
 }
 
-/* Başlıklar */
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
+  font-family: var(--font-display);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+  letter-spacing: -0.015em;
   margin-bottom: var(--space-md);
+  text-wrap: balance;
 }
 
-h1 {
-  font-size: var(--font-size-4xl);
-}
-
-h2 {
-  font-size: var(--font-size-3xl);
-}
-
-h3 {
-  font-size: var(--font-size-2xl);
-}
-
-h4 {
-  font-size: var(--font-size-xl);
-}
-
+h1 { font-size: var(--font-size-4xl); }
+h2 { font-size: var(--font-size-3xl); }
+h3 { font-size: var(--font-size-2xl); }
+h4 { font-size: var(--font-size-xl); }
 h5,
-h6 {
-  font-size: var(--font-size-lg);
-}
+h6 { font-size: var(--font-size-lg); }
 
-/* Metin */
 p {
   margin-bottom: var(--space-md);
+  text-wrap: pretty;
 }
 
-/* Linkler */
 a {
   color: var(--color-primary);
   text-decoration: none;
@@ -139,11 +169,12 @@ a:hover {
   text-decoration: underline;
 }
 
-a:active {
-  color: var(--color-primary-dark);
+:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* Form elemanları */
 input,
 select,
 textarea {
@@ -155,28 +186,34 @@ textarea {
 input[type="text"],
 input[type="number"],
 input[type="email"],
+input[type="date"],
+select,
 textarea {
   min-height: var(--touch-target);
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border: 1.5px solid var(--color-gray-300);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-base);
+  background-color: #fff;
+  color: var(--color-text);
 }
 
 input[type="text"]:focus,
 input[type="number"]:focus,
 input[type="email"]:focus,
+input[type="date"]:focus,
+select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(0, 61, 122, 0.1);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 4px rgba(36, 43, 125, 0.14);
 }
 
 button {
   min-height: var(--touch-target);
   padding: var(--space-sm) var(--space-md);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
@@ -187,7 +224,136 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Scroll behavior */
-html {
-  scroll-behavior: smooth;
+/* Hesaplayıcı formları (sayfalar ortak sınıfları kullanır) */
+.calc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.field-input {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+}
+
+.field-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.breakdown {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  font-size: 0.97rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: 0.55rem;
+}
+
+.bd-row:last-child {
+  margin-bottom: 0;
+}
+
+.bd-deduct {
+  color: var(--color-danger);
+}
+
+.bd-total {
+  padding-top: 0.6rem;
+  margin-top: 0.15rem;
+  border-top: 2px solid var(--color-line);
+  color: var(--color-success);
+  font-size: 1.1rem;
+}
+
+.bd-muted {
+  margin-top: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.bd-strong {
+  font-weight: var(--font-weight-bold);
+}
+
+.bd-nowrap {
+  white-space: nowrap;
+  margin-left: 0.5rem;
+}
+
+.bd-unit {
+  margin-left: 0.25rem;
+}
+
+/* Ortak kapsayıcı */
+.wrap {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding-left: var(--space-lg);
+  padding-right: var(--space-lg);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Kaydırınca beliren bölümler — yalnız JS varsa ve hareket azaltılmamışsa */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --font-size-3xl: 28px;
+    --font-size-4xl: 34px;
+    --space-3xl: 56px;
+  }
+
+  .wrap {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
 }

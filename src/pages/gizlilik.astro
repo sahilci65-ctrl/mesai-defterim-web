@@ -219,7 +219,7 @@ const contactEmail = "sahilci65@gmail.com";
 <style>
   .policy {
     background-color: var(--color-background);
-    padding: var(--space-2xl) var(--space-md) var(--space-3xl);
+    padding: 0 var(--space-md) var(--space-3xl);
   }
 
   .policy-container {
@@ -227,19 +227,26 @@ const contactEmail = "sahilci65@gmail.com";
     margin: 0 auto;
   }
 
+  /* Başlık şeridi: sayfa genişliğinde koyu lacivert (hesaplayıcılarla aynı dil) */
   .policy-header {
-    margin-bottom: var(--space-xl);
+    padding: var(--space-2xl) 0;
+    margin-bottom: var(--space-2xl);
+    color: #fff;
+    background: var(--color-night);
+    box-shadow: 0 0 0 100vmax var(--color-night);
+    clip-path: inset(0 -100vmax);
   }
 
   .policy-header h1 {
-    font-size: var(--font-size-4xl);
-    color: var(--color-primary);
+    font-size: clamp(34px, 5vw, 52px);
+    color: #fff;
     margin-bottom: var(--space-sm);
   }
 
-  .policy-updated {
+  .policy-header .policy-updated {
     font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
   }
 
   .policy-highlight {

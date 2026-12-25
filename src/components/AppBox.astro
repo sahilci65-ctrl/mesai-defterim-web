@@ -1,124 +1,139 @@
 ---
-// Uygulama kutusu — her sayfada aynı
-// Google Play rozeti (resmi stil), yeni sekmede mağazaya bağlanır.
-// Mağaza linki UTM parametreli: hangi sayfanın kaç kullanıcı taşıdığı
-// Play Console'dan görülebilsin diye utm_campaign her sayfada farklıdır.
+// Uygulama kutusu — her sayfanın sonunda aynı tasarım.
+// Mağaza linki UTM parametreli: utm_campaign her sayfada farklıdır (PlayBadge).
+import PlayBadge from './PlayBadge.astro';
+
 export interface Props {
   campaignName: string;
 }
 
 const { campaignName } = Astro.props;
-
-// Google Play mağaza linki — UTM parametreli
-const playStoreUrl = `https://play.google.com/store/apps/details?id=com.yalcinkaya.mesaidefterim&utm_source=web&utm_campaign=${encodeURIComponent(campaignName)}`;
 ---
 
-<section class="app-box">
-  <div class="app-box-container">
-    <div class="app-box-content">
-      <h2 class="app-box-title">Mesai Defterim Uygulaması</h2>
+<section class="app-box" aria-labelledby={`app-box-${campaignName}`}>
+  <div class="wrap app-box-inner">
+    <div class="app-box-text" data-reveal>
+      <h2 class="app-box-title" id={`app-box-${campaignName}`}>Bu hesabı her ay senin yerine yapsın</h2>
       <p class="app-box-description">
-        Bu hesabı her ay otomatik yapan, bordronla karşılaştıran uygulama.
+        Mesai Defterim çalıştığın günleri takvimde tutar, ay sonunda alman gereken
+        ücreti hesaplar ve bordronla karşılaştırır. Ücretsiz, üyelik yok.
       </p>
+      <div class="app-box-actions">
+        <PlayBadge campaignName={campaignName} size="lg" />
+        <span class="app-box-soon">Yakında iPhone'da</span>
+      </div>
+    </div>
 
-      <a
-        href={playStoreUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="play-store-link"
-        aria-label="Mesai Defterim'i Google Play'den indir"
-      >
-        <span class="play-badge" role="img" aria-label="Google Play rozeti">
-          <svg viewBox="0 0 180 53" width="180" height="53" xmlns="http://www.w3.org/2000/svg">
-            <rect x="0.5" y="0.5" width="179" height="52" rx="8" fill="#000000" stroke="#A6A6A6" stroke-width="1"></rect>
-            <!-- Play üçgeni (renkli) -->
-            <g transform="translate(16, 14)">
-              <path d="M0 1.2 L13.5 12.5 L0 23.8 Z" fill="#00D2FF"></path>
-              <path d="M0 1.2 L8.6 12.5 L0 23.8 Z" fill="#00A0FF" opacity="0.85"></path>
-              <path d="M0 1.2 L13.5 12.5 L9.4 8.4 Z" fill="#FFCE00"></path>
-              <path d="M0 23.8 L13.5 12.5 L9.4 16.6 Z" fill="#FF3A44"></path>
-            </g>
-            <!-- Metin -->
-            <text x="42" y="21" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" letter-spacing="0.5">İNDİRİN</text>
-            <text x="42" y="39" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="17" font-weight="600">Google Play</text>
-          </svg>
-        </span>
-      </a>
-
-      <p class="app-box-note">Mesai Defterim'i Google Play'den ücretsiz indir.</p>
+    <div class="app-box-visual" aria-hidden="true" data-reveal style="--reveal-delay: 0.12s">
+      <div class="mini-phone">
+        <img
+          src="/img/ekran-ozet-360.webp"
+          width="360"
+          height="754"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <span class="mini-chip">+7.818,35 ₺ ek kazanç</span>
     </div>
   </div>
 </section>
 
 <style>
   .app-box {
-    padding: var(--space-2xl) var(--space-md);
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    color: white;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(58, 67, 168, 0.55) 0%, rgba(13, 29, 64, 0) 55%),
+      var(--color-night);
+    color: #fff;
+    padding: var(--space-3xl) 0 0;
   }
 
-  .app-box-container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .app-box-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    align-items: end;
   }
 
-  .app-box-content {
-    text-align: center;
+  .app-box-text {
+    padding-bottom: var(--space-2xl);
   }
 
   .app-box-title {
-    font-size: var(--font-size-2xl);
-    margin-bottom: var(--space-md);
-    color: white;
+    font-size: clamp(28px, 4vw, 40px);
+    color: #fff;
+    max-width: 18ch;
   }
 
   .app-box-description {
     font-size: var(--font-size-lg);
-    margin-bottom: var(--space-lg);
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.82);
     line-height: var(--line-height-relaxed);
+    max-width: 46ch;
+    margin-bottom: var(--space-lg);
   }
 
-  .play-store-link {
-    display: inline-block;
-    border-radius: 8px;
-    transition: transform 0.2s;
+  .app-box-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md) var(--space-lg);
   }
 
-  .play-store-link:hover {
-    transform: scale(1.05);
+  .app-box-soon {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
   }
 
-  .play-store-link:active {
-    transform: scale(0.97);
+  .app-box-visual {
+    position: relative;
+    justify-self: center;
+    width: 250px;
+    height: 300px;
   }
 
-  .play-store-link:focus-visible {
-    outline: 3px solid var(--color-success);
-    outline-offset: 3px;
+  .mini-phone {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 520px;
+    border-radius: 36px 36px 0 0;
+    padding: 10px 10px 0;
+    background: #050c1f;
+    box-shadow: 0 -10px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
   }
 
-  .play-badge {
-    display: inline-block;
+  .mini-phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 27px 27px 0 0;
   }
 
-  .play-badge svg {
-    display: block;
+  .mini-chip {
+    position: absolute;
+    left: -36px;
+    top: 120px;
+    background: var(--color-amber-soft);
+    color: #A35A00;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
   }
 
-  .app-box-note {
-    margin-top: var(--space-md);
-    font-size: var(--font-size-sm);
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  @media (min-width: 768px) {
-    .app-box {
-      padding: var(--space-3xl) var(--space-md);
+  @media (min-width: 820px) {
+    .app-box-inner {
+      grid-template-columns: 1.2fr 1fr;
     }
 
-    .app-box-title {
-      font-size: var(--font-size-3xl);
+    .app-box-visual {
+      width: 280px;
+      height: 340px;
     }
   }
 </style>

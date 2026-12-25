@@ -45,22 +45,24 @@ const webAppSchema = {
 
 
 <section class="calculator">
-  <div class="calculator-container">
-    <div class="calculator-header">
+  <div class="calculator-band">
+    <div class="wrap calculator-header" data-reveal>
       <h1 class="calculator-title">{title}</h1>
       <p class="calculator-description">{description}</p>
     </div>
+  </div>
 
+  <div class="wrap">
     <div class="calculator-content">
       <div class="calculator-form">
         <slot />
       </div>
 
-      <div class="calculator-result">
+      <div class="calculator-result" aria-live="polite">
         <div class="result-label" id="result-label">{resultLabel}</div>
         <div class="result-value" id="result-value">{resultValue}</div>
         {showResultSub && <div class="result-sub" id="result-sub"></div>}
-        <div class="result-hint">Tahmini</div>
+        <div class="result-hint">Tahmini · bilgilendirme amaçlıdır</div>
       </div>
     </div>
   </div>
@@ -68,87 +70,122 @@ const webAppSchema = {
 
 <style>
   .calculator {
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-    padding: var(--space-2xl) var(--space-md);
+    background: var(--color-paper);
+    padding-bottom: var(--space-2xl);
   }
 
-  .calculator-container {
-    max-width: 1024px;
-    margin: 0 auto;
-  }
-
-  .calculator-header {
-    margin-bottom: var(--space-xl);
+  .calculator-band {
+    background:
+      radial-gradient(90% 160% at 100% 0%, rgba(58, 67, 168, 0.6) 0%, rgba(13, 29, 64, 0) 60%),
+      var(--color-night);
+    color: #fff;
+    padding: var(--space-2xl) 0 calc(var(--space-2xl) + 56px);
   }
 
   .calculator-title {
-    font-size: var(--font-size-3xl);
-    color: var(--color-primary);
+    font-size: clamp(30px, 4.4vw, 46px);
+    color: #fff;
+    max-width: 22ch;
     margin-bottom: var(--space-md);
   }
 
   .calculator-description {
     font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
+    color: rgba(255, 255, 255, 0.8);
     line-height: var(--line-height-relaxed);
+    max-width: 60ch;
+    margin: 0;
   }
 
   .calculator-content {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-xl);
+    gap: var(--space-lg);
+    margin-top: -56px;
   }
 
   .calculator-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl) var(--space-lg);
+    box-shadow: var(--shadow-card);
   }
 
   .calculator-result {
-    background-color: var(--color-background);
-    border: 2px solid var(--color-primary);
-    border-radius: 8px;
-    padding: var(--space-xl);
-    text-align: center;
+    position: relative;
+    background: var(--color-night);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl) var(--space-lg);
+    box-shadow: 0 20px 50px rgba(13, 29, 64, 0.25);
+    overflow: hidden;
+  }
+
+  .calculator-result::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--color-amber);
   }
 
   .result-label {
     font-size: var(--font-size-base);
-    color: var(--color-text-secondary);
+    color: rgba(255, 255, 255, 0.78);
     font-weight: var(--font-weight-medium);
     margin-bottom: var(--space-sm);
   }
 
   .result-value {
-    font-size: var(--font-size-4xl);
-    color: var(--color-success);
-    font-weight: var(--font-weight-bold);
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
     margin-bottom: var(--space-sm);
+    overflow-wrap: anywhere;
   }
 
   .result-sub {
+    display: inline-block;
     font-size: var(--font-size-base);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-sm);
+    color: #A35A00;
+    background: var(--color-amber-soft);
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: var(--space-md);
+  }
+
+  .result-sub:empty {
+    display: none;
   }
 
   .result-hint {
     font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    font-style: italic;
+    color: rgba(255, 255, 255, 0.6);
   }
 
-  /* Tablet ve üstü: form ve sonuç yan yana */
-  @media (min-width: 768px) {
+  @media (min-width: 860px) {
     .calculator-content {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-2xl);
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--space-xl);
       align-items: start;
     }
 
+    .calculator-form {
+      padding: var(--space-xl);
+    }
+
     .calculator-result {
+      position: sticky;
+      top: 88px;
       padding: var(--space-2xl) var(--space-xl);
     }
   }

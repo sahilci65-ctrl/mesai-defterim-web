@@ -94,7 +94,7 @@ const relatedTools = [
     resultValue="TL 0,00"
     showResultSub
   >
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="calc-stack">
       <div>
         <label id="salary-mode-label-holiday">Maaş türü</label>
         <div class="salary-mode" role="radiogroup" aria-labelledby="salary-mode-label-holiday">
@@ -111,7 +111,7 @@ const relatedTools = [
           min="0"
           step="100"
           value="35000"
-          style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; min-height: 48px;"
+          class="field-input"
         />
         <small id="salary-holiday-gross-note" class="field-note"></small>
       </div>
@@ -125,22 +125,22 @@ const relatedTools = [
           min="0"
           step="0.5"
           value="1"
-          style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; min-height: 48px;"
+          class="field-input"
         />
       </div>
 
-      <div style="background: #f5f5f5; padding: 1rem; border-radius: 6px; border: 1px solid #ddd; font-size: 0.95rem;">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+      <div class="breakdown">
+        <div class="bd-row">
           <span>Günlük Ücret (brüt):</span>
           <strong id="daily-rate-holiday">TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 2px solid #ddd; color: #10b981; font-size: 1.1rem;">
-          <span style="font-weight: bold;">Alman Gereken (brüt):</span>
+        <div class="bd-row bd-total">
+          <span class="bd-strong">Alman Gereken (brüt):</span>
           <strong id="gross-holiday-amount">TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; color: #6b7280; font-size: 0.9rem;">
+        <div class="bd-row bd-muted">
           <span>Yaklaşık net (tüm kesintiler sonrası):</span>
-          <span id="approx-net-holiday" style="white-space: nowrap; margin-left: 0.5rem;">TL 0,00</span>
+          <span id="approx-net-holiday" class="bd-nowrap">TL 0,00</span>
         </div>
       </div>
 

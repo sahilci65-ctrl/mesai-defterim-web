@@ -1,19 +1,23 @@
 // Tema renkleri — uygulamayla aynı kimlik
 export const colors = {
   // Lacivert temel
-  primary: '#003D7A',
-  primaryLight: '#004C99',
-  primaryDark: '#002451',
+  primary: '#242B7D',
+  primaryLight: '#3A43A8',
+  primaryDark: '#0D1D40',
 
   // Para/sonuç yeşili
-  success: '#10B981',
-  successLight: '#34D399',
-  successDark: '#059669',
+  success: '#1E7B34',
+  successLight: '#2E9A48',
+  successDark: '#17622A',
 
   // Uyarı kırmızısı
-  danger: '#EF4444',
+  danger: '#C62828',
   dangerLight: '#F87171',
   dangerDark: '#DC2626',
+
+  // Vurgu (vardiya turuncusu) ve koyu zemin
+  amber: '#EE8A00',
+  night: '#0D1D40',
 
   // Nötr
   gray50: '#F9FAFB',
@@ -29,16 +33,17 @@ export const colors = {
 
   // Fonlar
   background: '#FFFFFF',
-  surface: '#F9FAFB',
-  text: '#1F2937',
-  textSecondary: '#6B7280',
-  border: '#E5E7EB',
+  surface: '#F4F5FB',
+  text: '#1A1F36',
+  textSecondary: '#555B78',
+  border: '#DFE2EE',
 };
 
 // Tipografi
 export const typography = {
   fontFamily: {
-    // Sistem fontu — harici kaynak yok (hız)
+    // Gövde: sistem fontu. Başlık: Bricolage Grotesque (public/fonts, tek harici aile)
+    display: '"Bricolage Grotesque", system-ui, sans-serif',
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
   fontSize: {

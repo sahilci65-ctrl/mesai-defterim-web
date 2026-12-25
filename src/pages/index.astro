@@ -1,185 +1,1168 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PlayBadge from '../components/PlayBadge.astro';
+import FAQ from '../components/FAQ.astro';
 import AppBox from '../components/AppBox.astro';
 import Disclaimer from '../components/Disclaimer.astro';
+import { YEAR } from '../constants/parameters';
 
-const calculators = [
+// Örnek karşılaştırma — uygulamanın mağaza ekran görüntüsündeki rakamlarla aynı
+const ornek = {
+  gereken: 47818.35,
+  bordro: 44850,
+  fazlaMesai: 8450.65,
+  haftaTatili: 2485.49,
+};
+const fark = ornek.gereken - ornek.bordro;
+const tl = (n: number) =>
+  n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const steps = [
   {
-    title: "Fazla Mesai Ücreti",
-    description: "Ayda kaç saat fazla mesai yaptığını ve brüt maaşını gir, ek ücretini anında hesapla.",
-    url: "/fazla-mesai-hesaplama/",
-    icon: "⏰",
+    title: 'Güne dokun, ne yaptığını seç',
+    text: 'Normal mesai, tatilde çalıştım, izin ya da rapor. Fazla mesaini saat ve dakikasıyla gir; hazır süreler tek dokunuşla ayarlanır.',
+    img: 'ekran-gun',
+    alt: 'Gün girişi ekranı: 9 Aralık için normal mesai ve 2 saat 45 dakika fazla mesai',
   },
   {
-    title: "Kıdem Tazminatı",
-    description: "İş yerinden ayrılırken alacağın kıdem tazminatını kıdem sürene göre hesapla.",
-    url: "/kidem-tazminati-hesaplama/",
-    icon: "📋",
+    title: 'Takvim ay boyunca toplar',
+    text: 'Her kayıtla eline geçmesi gereken tutar ve ek kazancın güncellenir. Maaşı ayın kaçında aldığını sen seçersin; ayın 15’inden 15’ine de olur.',
+    img: 'ekran-takvim',
+    alt: 'Takvim ekranı: Aralık ayı, günlerin üstünde fazla mesai rozetleri',
   },
   {
-    title: "İhbar Tazminatı",
-    description: "Kıdem süresine göre belirlenen ihbar tazminatını anında hesapla.",
-    url: "/ihbar-tazminati-hesaplama/",
-    icon: "📢",
-  },
-  {
-    title: "Net-Brüt Maaş",
-    description: "Brüt ve net maaş arasında iki yönlü dönüşüm yap, tüm kesintileri gör.",
-    url: "/net-brut-maas-hesaplama/",
-    icon: "💰",
-  },
-  {
-    title: "Resmi Tatil Mesaisi",
-    description: "Resmi tatilde çalışmanın karşılığında alacağın ek ücreti hesapla.",
-    url: "/resmi-tatil-mesaisi-hesaplama/",
-    icon: "🎉",
+    title: 'Ay sonunda bordronla karşılaştır',
+    text: 'Bordrondaki tutarı yaz; fark varsa hemen görünür. Hesabın satır satır dökümünü PDF olarak da alabilirsin.',
+    img: 'ekran-bordro',
+    alt: 'Bordro karşılaştırma ekranı: 2.968,35 TL eksik görünüyor uyarısı',
   },
 ];
+
+const rules = [
+  {
+    title: 'Fazla mesai',
+    text: 'Saatlik ücretinin yüzde 50 fazlası. Ayın toplam süresinde yarım saat kuralı uygulanır.',
+    ref: 'İş K. m.41',
+  },
+  {
+    title: 'Resmi tatilde çalışma',
+    text: 'Çalıştığın her resmi tatil için bir günlük ücret ilave edilir; arefe yarım gün sayılır.',
+    ref: 'İş K. m.47',
+  },
+  {
+    title: 'İzin gününde çalışma',
+    text: 'Hafta tatilinde çalışılan gün 1,5 yevmiye; 7,5 saati aşan kısım ayrıca fazla mesai.',
+    ref: 'Yargıtay 9. HD',
+  },
+  {
+    title: 'Rapor günleri',
+    text: 'Her raporun ilk 2 günü maaştan kesilmez; sonrası SGK’nın ödediği tutar kadar düşülür.',
+    ref: 'İş K. m.48',
+  },
+  {
+    title: 'Net ve brüt',
+    text: 'Net maaşını girmen yeter. Zamlar kanun gereği brüt üzerinden hesaplanır, sonuç net gösterilir.',
+    ref: 'Tahmini net',
+  },
+  {
+    title: 'Maaş dönemi ve zamlar',
+    text: 'Dönemi maaş gününe göre kurar. Zam aldığında geçmiş aylar eski ücretle hesaplanmaya devam eder.',
+    ref: 'Ücret geçmişi',
+  },
+];
+
+const calculators = [
+  { title: 'Fazla mesai ücreti', hint: 'brüt ÷ 225 × 1,5 × saat', url: '/fazla-mesai-hesaplama/' },
+  { title: 'Kıdem tazminatı', hint: 'her yıl için 30 günlük brüt, tavana kadar', url: '/kidem-tazminati-hesaplama/' },
+  { title: 'İhbar tazminatı', hint: 'kıdemine göre 2 ile 8 hafta', url: '/ihbar-tazminati-hesaplama/' },
+  { title: 'Net-brüt maaş', hint: 'SGK, gelir ve damga vergisiyle', url: '/net-brut-maas-hesaplama/' },
+  { title: 'Resmi tatil mesaisi', hint: 'çalışılan her gün için +1 yevmiye', url: '/resmi-tatil-mesaisi-hesaplama/' },
+];
+
+const faqItems = [
+  {
+    question: 'Mesai Defterim ücretsiz mi?',
+    answer: 'Evet. Uygulama tamamen ücretsizdir; satın alma ve üyelik yoktur. Android sürümünde reklam gösterilir ama gün girişin hiçbir zaman reklamla kilitlenmez.',
+  },
+  {
+    question: 'Girdiğim bilgiler nerede tutuluyor?',
+    answer: 'Çalıştığın günler, maaşın ve bordro bilgilerin yalnızca telefonunda saklanır; bizim bir sunucumuz yoktur. Android yedeklemesi açıksa bir kopyası kendi Google hesabındaki şifreli cihaz yedeğinde durur. Ayrıntılar <a href="/gizlilik/">gizlilik politikasında</a>.',
+  },
+  {
+    question: 'İnternet olmadan çalışır mı?',
+    answer: 'Evet. Gün girişi ve hesaplama internetsiz çalışır. İnternet yalnızca reklamlar ve Google Play güncellemeleri için kullanılır.',
+  },
+  {
+    question: 'Sabit izin günüm yok, vardiyalı çalışıyorum. Kullanabilir miyim?',
+    answer: 'Evet. Kurulumda "Sabit izin günüm yok" seçeneğini işaretle; izin gününde çalıştığın günleri takvimde tek tek işaretlersin ve uygulama bu günleri hafta tatili çalışması olarak hesaplar.',
+  },
+  {
+    question: 'Saatlik ücretle çalışıyorum, olur mu?',
+    answer: 'Olur. Kurulumda saatlik ücretini ve günlük çalışma saatini girersin; resmi tatil ve hafta tatili ücretleri de buna göre eklenir.',
+  },
+  {
+    question: 'Hesap ne kadar doğru?',
+    answer: 'Hesap İş Kanunu kurallarıyla yapılır ama sonuç tahminidir. Gelir vergisi ilk dilimden hesaplanır; yüksek maaşlarda ya da BES, sendika aidatı veya avans kesintisi varsa bordrondaki net farklı olabilir. Kesin karşılaştırma için bordrondaki brüt toplamı girebilirsin.',
+  },
+  {
+    question: 'iPhone sürümü var mı?',
+    answer: 'Şu an Android için Google Play’den indirilebilir. iPhone sürümü hazırlanıyor; yayına girdiğinde bu sayfada duyurulacak.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'Mesai Defterim',
+  operatingSystem: 'ANDROID',
+  applicationCategory: 'FinanceApplication',
+  inLanguage: 'tr-TR',
+  description:
+    'Vardiyalı ve saatli çalışanlar için mesai takip uygulaması: fazla mesai, resmi tatil ve hafta tatili çalışmasını İş Kanunu’na göre hesaplar, bordroyla karşılaştırır.',
+  url: 'https://mesaidefterim.com/',
+  downloadUrl: 'https://play.google.com/store/apps/details?id=com.yalcinkaya.mesaidefterim',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+};
 ---
 
 <BaseLayout
-  title="Mesai Defterim — Kıdem, İhbar, Maaş ve Mesai Hesaplama 2026"
-  description="Kıdem ve ihbar tazminatı, net-brüt maaş, fazla mesai ve resmi tatil ücretini 2026 değerleriyle ücretsiz, anında ve tarayıcında gizli hesapla."
+  title={`Mesai Defterim — Fazla Mesai Takip ve Maaş Hesaplama ${YEAR}`}
+  description="Fazla mesaini, resmi tatil ve izin günü çalışmanı takvime yaz; İş Kanunu'na göre alman gerekeni hesapla, bordronla karşılaştır. Ücretsiz, üyeliksiz."
 >
-  <!-- Üst Bilgi -->
-  <section class="hero">
-    <div class="hero-container">
-      <h1>Ücret Hesaplama Araçları</h1>
-      <p>
-        Mesai Defterim web hesaplayıcıları, Türk iş yasalarının en güncel
-        parametrelerine göre hazırlanmıştır. Tüm hesaplamalar anında, ücretsiz
-        ve gizlidir (verileriniz sunucuya gitmez).
-      </p>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/webp" href="/img/ekran-takvim-540.webp" imagesrcset="/img/ekran-takvim-360.webp 360w, /img/ekran-takvim-540.webp 540w" imagesizes="(min-width: 900px) 300px, 240px" fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  </Fragment>
+
+  <!-- 1. Kahraman: video arka plan + telefonda uygulama -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-media" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 700px)" srcset="/video/hero-poster.webp" />
+        <img class="hero-poster" src="/video/hero-poster-640.webp" width="640" height="360" alt="" decoding="async" />
+      </picture>
+      <video class="hero-video" muted loop playsinline preload="none" data-hero-video>
+        <source data-src="/video/hero.webm" type="video/webm" />
+        <source data-src="/video/hero.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-shade"></div>
     </div>
+
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <h1 id="hero-title" class="hero-title">Mesaini yaz. Maaşın doğru mu, gör.</h1>
+        <p class="hero-lead">
+          Mesai Defterim; fazla mesaini, resmi tatilde ve izin gününde çalıştığın günleri
+          İş Kanunu'na göre hesaplar, sonucu bordronla karşılaştırır. Ücretsiz, üyelik yok,
+          kayıtların telefonunda kalır.
+        </p>
+        <div class="hero-actions">
+          <PlayBadge campaignName="anasayfa-hero" size="lg" />
+          <a class="hero-secondary" href="#hesaplayicilar">Web'de hesapla</a>
+        </div>
+        <p class="hero-note">Android'de ücretsiz. iPhone sürümü yakında.</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone hero-phone">
+          <img
+            src="/img/ekran-takvim-540.webp"
+            srcset="/img/ekran-takvim-360.webp 360w, /img/ekran-takvim-540.webp 540w"
+            sizes="(min-width: 900px) 300px, 240px"
+            width="540"
+            height="1131"
+            alt="Mesai Defterim takvim ekranı: Aralık ayında eline geçmesi gereken yaklaşık 47.818,35 TL ve 7.818,35 TL ek kazanç"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <span class="float-chip chip-earn" aria-hidden="true">+7.818,35 ₺ ek kazanç</span>
+        <span class="float-chip chip-day" aria-hidden="true"><b>9</b> Aralık <em>+2s 45dk</em></span>
+      </div>
+    </div>
+
+    <button class="video-toggle" type="button" data-video-toggle hidden aria-pressed="false">
+      <span class="vt-icon" aria-hidden="true"></span>
+      <span class="vt-label">Videoyu durdur</span>
+    </button>
   </section>
 
-  <!-- Hesaplayıcı Kartları -->
-  <section class="calculators-section">
-    <div class="calculators-container">
-      <h2>Ücretsiz Hesaplama Araçları (2026)</h2>
-      <div class="calculators-grid">
-        {
-          calculators.map((calc) => (
-            <a href={calc.url} class="calculator-card">
-              <div class="card-icon">{calc.icon}</div>
-              <h3>{calc.title}</h3>
-              <p>{calc.description}</p>
-            </a>
-          ))
-        }
+  <!-- 2. Karşılaştırma: uygulamanın asıl işi -->
+  <section class="compare" aria-labelledby="compare-title">
+    <div class="wrap compare-inner">
+      <div class="compare-copy" data-reveal>
+        <h2 id="compare-title">Bordro geldiğinde iki rakamı yan yana koy</h2>
+        <p>
+          Ay boyunca girdiğin günlerden, kanuna göre eline geçmesi gereken tutar çıkar.
+          Bordrondaki “Net ödenen” satırını yazınca aradaki fark hemen görünür.
+        </p>
+        <p class="compare-small">
+          Örnek rakamlardır. Sonuç tahminidir; vergi dilimi, BES, sendika aidatı ya da avans
+          netini düşürebilir. Uygulama bu yüzden küçük farkları “yaklaşık tutuyor” diye gösterir.
+        </p>
+      </div>
+
+      <div class="compare-card" data-reveal style="--reveal-delay: 0.1s" data-count-group>
+        <div class="cc-hero">
+          <span class="cc-label">Kanuna göre eline geçmesi gereken (yaklaşık net)</span>
+          <span class="cc-big"><span data-count={ornek.gereken}>{tl(ornek.gereken)}</span> ₺</span>
+        </div>
+        <ul class="cc-rows">
+          <li>
+            <span>Fazla mesai <small>25 saat 30 dakika sayıldı</small></span>
+            <b class="cc-plus">+<span data-count={ornek.fazlaMesai}>{tl(ornek.fazlaMesai)}</span> ₺</b>
+          </li>
+          <li>
+            <span>İzin gününde çalışma <small>1 gün</small></span>
+            <b class="cc-plus">+<span data-count={ornek.haftaTatili}>{tl(ornek.haftaTatili)}</span> ₺</b>
+          </li>
+          <li class="cc-payslip">
+            <span>Bordronda yazan net</span>
+            <b><span data-count={ornek.bordro}>{tl(ornek.bordro)}</span> ₺</b>
+          </li>
+        </ul>
+        <p class="cc-result" role="note">
+          <span class="cc-warn" aria-hidden="true">!</span>
+          <span><span data-count={fark}>{tl(fark)}</span> ₺ eksik görünüyor</span>
+        </p>
+        <p class="cc-foot">Fazla mesai ve izin günü satırları brüt tutardır.</p>
       </div>
     </div>
   </section>
 
-  <!-- Uygulama Tanıtımı -->
+  <!-- 3. Nasıl çalışır -->
+  <section class="steps" id="nasil-calisir" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="steps-title">Vardiyadan çıkınca on saniye yeter</h2>
+        <p>Güne dokun, ne yaptığını seç, kaydet. Gerisini uygulama hesaplar.</p>
+      </div>
+
+      <ol class="steps-list">
+        {steps.map((s, i) => (
+          <li class="step" data-reveal style={`--reveal-delay: ${i * 0.1}s`}>
+            <div class="phone step-phone">
+              <img
+                src={`/img/${s.img}-360.webp`}
+                srcset={`/img/${s.img}-360.webp 360w, /img/${s.img}-540.webp 540w`}
+                sizes="230px"
+                width="360"
+                height="754"
+                alt={s.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="step-text">
+              <span class="step-day" aria-hidden="true">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Neleri hesaplar -->
+  <section class="rules" aria-labelledby="rules-title">
+    <div class="wrap rules-inner">
+      <div class="rules-copy">
+        <div class="section-head" data-reveal>
+          <h2 id="rules-title">Bordroda kaybolan kalemleri tek tek sayar</h2>
+          <p>Katsayı ayarlaman gerekmez. Kurallar uygulamanın içinde, dayanaklarıyla yazılıdır.</p>
+        </div>
+        <dl class="rules-list">
+          {rules.map((r) => (
+            <div class="rule" data-reveal>
+              <dt>{r.title}</dt>
+              <dd>
+                <span>{r.text}</span>
+                <span class="rule-ref">{r.ref}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p class="rules-more" data-reveal>
+          Ayrıca kıdem, ihbar ve net-brüt araçları, ay sonu ve günlük hatırlatma, PDF maaş dökümü
+          ve yedekleme.
+        </p>
+      </div>
+      <div class="rules-visual" aria-hidden="true">
+        <div class="phone rules-phone" data-reveal>
+          <img
+            src="/img/ekran-kurallar-360.webp"
+            srcset="/img/ekran-kurallar-360.webp 360w, /img/ekran-kurallar-540.webp 540w"
+            sizes="280px"
+            width="360"
+            height="754"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Gizlilik vaadi -->
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="wrap privacy-inner" data-reveal>
+      <h2 id="privacy-title">Üyelik yok. Kayıtların telefonunda.</h2>
+      <div class="privacy-text">
+        <p>
+          Mesai, maaş ve bordro bilgilerin sunucumuza gönderilmez; uygulama internetsiz de çalışır.
+          Telefon değiştirdiğinde Android yedeği kayıtlarını kendi Google hesabından geri getirir.
+        </p>
+        <a class="privacy-link" href="/gizlilik/">Gizlilik politikasını oku</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Web hesaplayıcıları -->
+  <section class="tools" id="hesaplayicilar" aria-labelledby="tools-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="tools-title">Uygulamayı indirmeden hesapla ({YEAR})</h2>
+        <p>Tek seferlik bir hesap için web araçları. Hepsi tarayıcında çalışır; rakamların bir yere gitmez.</p>
+      </div>
+      <ul class="tools-grid">
+        {calculators.map((c, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 0.06}s`}>
+            <a href={c.url} class="tool">
+              <span class="tool-title">{c.title}</span>
+              <span class="tool-hint">{c.hint}</span>
+              <svg class="tool-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FAQ title="Sık sorulan sorular" items={faqItems} />
+
   <AppBox campaignName="footer" />
 
-  <!-- Bağımsızlık Beyanı -->
   <Disclaimer />
 </BaseLayout>
 
+<script>
+  // Kahraman videosu: sayfa yüklendikten SONRA iner; hareket azaltılmışsa ya da veri
+  // tasarrufu açıksa hiç inmez (poster görseli kalır). Ekrandan çıkınca durur.
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-video-toggle]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  type Conn = { saveData?: boolean; effectiveType?: string };
+  const conn = (navigator as Navigator & { connection?: Conn }).connection;
+  const slow = !!conn && (conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType ?? ''));
+  let userPaused = false;
+
+  function startVideo() {
+    if (!video || reduce.matches || slow) return;
+    video.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => {
+      s.src = s.dataset.src ?? '';
+    });
+    video.load();
+    video.addEventListener('playing', () => {
+      video.classList.add('is-playing');
+      if (toggle) toggle.hidden = false;
+    }, { once: true });
+    video.play().catch(() => {});
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (userPaused) return;
+        if (e.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }).observe(video);
+    }
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (!video) return;
+    userPaused = !video.paused;
+    if (userPaused) video.pause();
+    else video.play().catch(() => {});
+    toggle.setAttribute('aria-pressed', String(userPaused));
+    const label = toggle.querySelector('.vt-label');
+    if (label) label.textContent = userPaused ? 'Videoyu oynat' : 'Videoyu durdur';
+  });
+
+  if (document.readyState === 'complete') setTimeout(startVideo, 400);
+  else window.addEventListener('load', () => setTimeout(startVideo, 400), { once: true });
+
+  // Karşılaştırma kartı görününce rakamlar sayarak gelir (tek hareketli an).
+  const group = document.querySelector('[data-count-group]');
+  const fmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (group && !reduce.matches && 'IntersectionObserver' in window) {
+    const nums = Array.from(group.querySelectorAll<HTMLElement>('[data-count]'));
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const dur = 1400;
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        const k = 1 - Math.pow(1 - p, 3);
+        nums.forEach((n) => {
+          n.textContent = fmt.format(Number(n.dataset.count) * k);
+        });
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.5 });
+    io.observe(group);
+  }
+</script>
+
 <style>
+  /* ---------- Ortak ---------- */
+  .section-head {
+    max-width: 640px;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .section-head h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    color: var(--color-night);
+  }
+
+  .section-head p {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    margin: 0;
+  }
+
+  .phone {
+    position: relative;
+    padding: 9px;
+    border-radius: 42px;
+    background: linear-gradient(160deg, #1b2a55 0%, #050c1f 55%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
+      0 30px 60px rgba(5, 12, 31, 0.35),
+      0 8px 18px rgba(5, 12, 31, 0.25);
+  }
+
+  .phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 33px;
+    background: #f4f5fb;
+  }
+
+  /* ---------- 1. Kahraman ---------- */
   .hero {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    color: white;
-    padding: var(--space-3xl) var(--space-md);
-    text-align: center;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-night);
+    color: #fff;
   }
 
-  .hero-container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
-  .hero h1 {
-    font-size: var(--font-size-4xl);
-    color: white;
+  .hero-poster,
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+
+  .hero-video {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .hero-video.is-playing {
+    opacity: 1;
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(13, 29, 64, 0.55) 0%, rgba(13, 29, 64, 0.15) 45%, rgba(13, 29, 64, 0.92) 100%),
+      linear-gradient(90deg, rgba(13, 29, 64, 0.88) 0%, rgba(13, 29, 64, 0.55) 55%, rgba(13, 29, 64, 0.2) 100%);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-top: var(--space-2xl);
+    padding-bottom: 0;
+  }
+
+  .hero-title {
+    font-size: clamp(40px, 6.4vw, 76px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: #fff;
+    max-width: 15ch;
     margin-bottom: var(--space-lg);
   }
 
-  .hero p {
-    font-size: var(--font-size-lg);
-    color: rgba(255, 255, 255, 0.95);
-    line-height: var(--line-height-relaxed);
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
+  .hero-lead {
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 44ch;
+    margin-bottom: var(--space-xl);
   }
 
-  .calculators-section {
-    padding: var(--space-3xl) var(--space-md);
-    background-color: var(--color-background);
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md) var(--space-lg);
   }
 
-  .calculators-container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 22px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 0.2s, border-color 0.2s;
   }
 
-  .calculators-container h2 {
-    font-size: var(--font-size-3xl);
-    color: var(--color-primary);
-    margin-bottom: var(--space-2xl);
-    text-align: center;
+  .hero-secondary:hover {
+    color: #fff;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #fff;
   }
 
-  .calculators-grid {
+  .hero-note {
+    margin: var(--space-md) 0 0;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .hero-visual {
+    position: relative;
+    justify-self: center;
+    width: 240px;
+    height: 400px;
+  }
+
+  .hero-phone {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: 0;
+  }
+
+  .hero-phone img {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .float-chip {
+    position: absolute;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 14px 30px rgba(5, 12, 31, 0.4);
+    font-weight: 700;
+  }
+
+  .chip-earn {
+    left: -44px;
+    top: 210px;
+    background: var(--color-amber-soft);
+    color: #A35A00;
+    padding: 9px 16px;
+    font-size: 0.98rem;
+  }
+
+  .chip-day {
+    right: -40px;
+    top: 250px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: var(--color-text);
+    padding: 7px 8px 7px 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .chip-day b {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--color-line);
+    font-family: var(--font-display);
+  }
+
+  .chip-day em {
+    font-style: normal;
+    background: var(--color-badge);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+
+  .video-toggle {
+    position: absolute;
+    right: var(--space-md);
+    bottom: var(--space-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 14px 6px 10px;
+    border-radius: 999px;
+    background: rgba(5, 12, 31, 0.55);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(6px);
+  }
+
+  .video-toggle[hidden] {
+    display: none;
+  }
+
+  .vt-icon {
+    width: 12px;
+    height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) left / 4px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) right / 4px 100% no-repeat;
+  }
+
+  .video-toggle[aria-pressed="true"] .vt-icon {
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /* Açılışta tek koordineli hareket: telefon yükselir, rozetler belirir */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * {
+      animation: rise 0.8s var(--ease-out) both;
+    }
+
+    .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
+    .hero-copy > :nth-child(3) { animation-delay: 0.16s; }
+    .hero-copy > :nth-child(4) { animation-delay: 0.22s; }
+
+    .hero-phone {
+      animation: phone-in 1.1s var(--ease-out) 0.15s both;
+    }
+
+    .chip-day {
+      animation: pop 0.6s var(--ease-out) 0.9s both;
+    }
+
+    .chip-earn {
+      animation: pop 0.6s var(--ease-out) 1.15s both;
+    }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes phone-in {
+    from { opacity: 0; transform: translateY(80px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px) scale(0.85); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (min-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: min(calc(100svh - 64px), 760px);
+      padding-top: var(--space-3xl);
+    }
+
+    .hero-copy {
+      padding-bottom: var(--space-3xl);
+    }
+
+    .hero-visual {
+      align-self: end;
+      width: 300px;
+      height: 560px;
+    }
+
+    .chip-earn {
+      left: -84px;
+      top: 150px;
+    }
+
+    .chip-day {
+      right: -64px;
+      top: 370px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .chip-earn { left: -18px; }
+    .chip-day { right: -14px; }
+  }
+
+  /* Telefonda düğme yalnız simge: telefon görseliyle çakışmasın */
+  @media (max-width: 899px) {
+    .video-toggle {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+      right: 12px;
+      bottom: 12px;
+    }
+
+    .vt-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  /* ---------- 2. Karşılaştırma ---------- */
+  .compare {
+    padding: var(--space-3xl) 0;
+    background: #fff;
+  }
+
+  .compare-inner {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-lg);
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
   }
 
-  .calculator-card {
+  .compare-copy h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    color: var(--color-night);
+    max-width: 16ch;
+  }
+
+  .compare-copy p {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text);
+    max-width: 46ch;
+  }
+
+  .compare-copy .compare-small {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .compare-card {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-hero {
     display: flex;
     flex-direction: column;
-    padding: var(--space-xl);
-    background-color: var(--color-surface);
-    border: 2px solid var(--color-border);
-    border-radius: 12px;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    text-decoration: none;
-    color: inherit;
-    min-height: 220px;
-    cursor: pointer;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-left: 6px solid var(--color-success);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
   }
 
-  .calculator-card:hover {
-    border-color: var(--color-primary);
-    box-shadow: 0 8px 24px rgba(0, 61, 122, 0.12);
-    transform: translateY(-4px);
-  }
-
-  .card-icon {
-    font-size: 3rem;
-    margin-bottom: var(--space-md);
-  }
-
-  .calculator-card h3 {
-    font-size: var(--font-size-xl);
-    color: var(--color-primary);
-    margin-bottom: var(--space-md);
-    margin-top: 0;
-  }
-
-  .calculator-card p {
-    font-size: var(--font-size-base);
+  .cc-label {
     color: var(--color-text-secondary);
-    flex-grow: 1;
-    margin-bottom: 0;
-    line-height: var(--line-height-normal);
+    font-size: 0.98rem;
   }
 
-  @media (max-width: 768px) {
-    .hero h1 {
-      font-size: var(--font-size-3xl);
+  .cc-big {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 52px);
+    letter-spacing: -0.02em;
+    color: var(--color-success);
+    line-height: 1.05;
+  }
+
+  .cc-rows {
+    list-style: none;
+    margin: var(--space-md) 0;
+  }
+
+  .cc-rows li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 600;
+  }
+
+  .cc-rows small {
+    display: block;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+    font-size: 0.88rem;
+  }
+
+  .cc-rows b {
+    white-space: nowrap;
+    font-size: 1.1rem;
+  }
+
+  .cc-plus {
+    color: #B86800;
+  }
+
+  .cc-payslip {
+    border-bottom: 0 !important;
+  }
+
+  .cc-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: #FBE1E1;
+    color: #A11F1F;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .cc-warn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #C62828;
+    color: #fff;
+    font-size: 0.95rem;
+  }
+
+  .cc-foot {
+    margin: var(--space-sm) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 900px) {
+    .compare-inner {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3xl);
     }
 
-    .hero p {
-      font-size: var(--font-size-base);
+    .compare-card {
+      padding: var(--space-xl);
+    }
+  }
+
+  /* ---------- 3. Adımlar ---------- */
+  .steps {
+    padding: var(--space-3xl) 0;
+    background: var(--color-paper);
+  }
+
+  .steps-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .step-phone {
+    width: 230px;
+    margin: 0 auto var(--space-lg);
+    max-height: 420px;
+    overflow: hidden;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  }
+
+  .step-phone img {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .step-day {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .step h3 {
+    font-size: var(--font-size-xl);
+    color: var(--color-night);
+    margin-bottom: var(--space-sm);
+  }
+
+  .step p {
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    margin: 0;
+  }
+
+  @media (max-width: 899px) {
+    .steps-list {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(78%, 300px);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: var(--space-md);
+      margin: 0 calc(var(--space-md) * -1);
+      padding-left: var(--space-md);
+      padding-right: var(--space-md);
+      scrollbar-width: thin;
     }
 
-    .calculators-grid {
-      grid-template-columns: 1fr;
+    .step {
+      scroll-snap-align: start;
     }
+
+    .step-phone {
+      width: 210px;
+      max-height: 360px;
+    }
+  }
+
+  /* ---------- 4. Kurallar ---------- */
+  .rules {
+    padding: var(--space-3xl) 0;
+    background: #fff;
+  }
+
+  .rules-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+  }
+
+  .rules-list {
+    border-top: 2px solid var(--color-night);
+  }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px var(--space-lg);
+    padding: 18px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .rule dt {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--color-night);
+  }
+
+  .rule dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px var(--space-md);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  .rule-ref {
+    flex: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: #E8EAF7;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .rules-more {
+    margin-top: var(--space-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .rules-visual {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .rules-inner {
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: var(--space-3xl);
+    }
+
+    .rule {
+      grid-template-columns: 210px 1fr;
+    }
+
+    .rules-visual {
+      display: block;
+    }
+
+    .rules-phone {
+      position: sticky;
+      top: 100px;
+      width: 280px;
+      margin-left: auto;
+    }
+  }
+
+  /* ---------- 5. Gizlilik ---------- */
+  .privacy {
+    padding: var(--space-3xl) 0;
+    background:
+      radial-gradient(80% 140% at 0% 100%, rgba(238, 138, 0, 0.18) 0%, rgba(36, 43, 125, 0) 55%),
+      var(--color-ink);
+    color: #fff;
+  }
+
+  .privacy-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+    align-items: end;
+  }
+
+  .privacy h2 {
+    font-size: clamp(30px, 4.2vw, 50px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #fff;
+    max-width: 17ch;
+    margin: 0;
+  }
+
+  .privacy-text p {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 48ch;
+  }
+
+  .privacy-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-amber);
+    text-decoration-thickness: 2px;
+  }
+
+  .privacy-link:hover {
+    color: var(--color-amber-soft);
+  }
+
+  @media (min-width: 900px) {
+    .privacy-inner {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-3xl);
+    }
+  }
+
+  /* ---------- 6. Hesaplayıcılar ---------- */
+  .tools {
+    padding: var(--space-3xl) 0;
+    background: #fff;
+  }
+
+  .tools-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-md);
+  }
+
+  .tool {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 120px;
+    padding: var(--space-lg) 56px var(--space-lg) var(--space-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    color: var(--color-text);
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease-out);
+  }
+
+  .tool:hover {
+    text-decoration: none;
+    color: var(--color-text);
+    background: #fff;
+    border-color: var(--color-ink);
+    transform: translateY(-2px);
+  }
+
+  .tool-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-night);
+  }
+
+  .tool-hint {
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tool-arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    margin-top: -11px;
+    color: var(--color-ink);
+    transition: transform 0.2s var(--ease-out), color 0.2s;
+  }
+
+  .tool:hover .tool-arrow {
+    transform: translateX(4px);
+    color: var(--color-amber);
   }
 </style>

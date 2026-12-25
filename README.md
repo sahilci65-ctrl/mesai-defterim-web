@@ -54,6 +54,9 @@ src/
   components/               Hesaplayıcı kabuğu, SSS, uygulama kutusu, ilgili araçlar, beyan
   pages/                    Her hesaplayıcı kendi sayfasında
 public/                     CNAME, robots.txt, sitemap.xml, og-cover.png, doğrulama dosyaları
+  fonts/                    Bricolage Grotesque (başlık yazı tipi, woff2)
+  img/                      Uygulama ekranları (WebP) ve logo
+  video/                    Ana sayfa arka plan videosu (WebM + MP4) ve posterleri
 design/                     Uygulama ekran görüntüleri (renk referansı)
 ```
 

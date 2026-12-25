@@ -1,23 +1,25 @@
 ---
 // Sabit üst menü — her sayfada aynı (BaseLayout içinden gelir)
-// Solda marka, sağda 5 hesaplayıcı. Mobilde hamburger (CSS checkbox hack, JS yok).
+// Solda marka, ortada hesaplayıcılar, sağda uygulama düğmesi. Mobilde hamburger (CSS checkbox, JS yok).
 const navLinks = [
   { title: "Fazla Mesai", url: "/fazla-mesai-hesaplama/" },
-  { title: "Kıdem Tazminatı", url: "/kidem-tazminati-hesaplama/" },
-  { title: "İhbar Tazminatı", url: "/ihbar-tazminati-hesaplama/" },
-  { title: "Net-Brüt Maaş", url: "/net-brut-maas-hesaplama/" },
+  { title: "Kıdem", url: "/kidem-tazminati-hesaplama/" },
+  { title: "İhbar", url: "/ihbar-tazminati-hesaplama/" },
+  { title: "Net-Brüt", url: "/net-brut-maas-hesaplama/" },
   { title: "Resmi Tatil", url: "/resmi-tatil-mesaisi-hesaplama/" },
 ];
+const current = Astro.url.pathname;
+const playUrl = "https://play.google.com/store/apps/details?id=com.yalcinkaya.mesaidefterim&utm_source=web&utm_campaign=ust-menu";
 ---
 
 <header class="site-header">
   <div class="header-container">
     <a href="/" class="brand" aria-label="Mesai Defterim ana sayfa">
-      <span class="brand-mark">₺</span>
+      <img src="/img/logo-96.webp" width="36" height="36" alt="" class="brand-mark" />
       <span class="brand-text">Mesai Defterim</span>
     </a>
 
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" tabindex="-1" />
     <label for="nav-toggle" class="nav-toggle-label" aria-label="Menüyü aç/kapat">
       <span></span>
       <span></span>
@@ -27,11 +29,12 @@ const navLinks = [
     <nav class="site-nav" aria-label="Hesaplayıcılar">
       {
         navLinks.map((link) => (
-          <a href={link.url} class="nav-link">
+          <a href={link.url} class="nav-link" aria-current={current === link.url ? 'page' : undefined}>
             {link.title}
           </a>
         ))
       }
+      <a href={playUrl} class="nav-cta" target="_blank" rel="noopener noreferrer">Uygulamayı indir</a>
     </nav>
   </div>
 </header>
@@ -41,125 +44,153 @@ const navLinks = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background-color: var(--color-primary);
-    border-bottom: 1px solid var(--color-primary-dark);
+    background-color: rgba(13, 29, 64, 0.94);
+    backdrop-filter: saturate(140%) blur(10px);
+    -webkit-backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .header-container {
-    max-width: 1024px;
+    max-width: var(--content-width);
     margin: 0 auto;
-    padding: 0 var(--space-md);
+    padding: 0 var(--space-lg);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 56px;
+    min-height: 64px;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 10px;
     text-decoration: none;
-    color: white;
-    font-weight: var(--font-weight-bold);
-    font-size: var(--font-size-lg);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .brand:hover {
+    color: #fff;
+    text-decoration: none;
   }
 
   .brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.15);
-    font-size: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
   }
 
   .site-nav {
     display: flex;
     align-items: center;
-    gap: var(--space-lg);
+    gap: 4px;
   }
 
   .nav-link {
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.82);
     text-decoration: none;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    padding: var(--space-xs) 0;
-    border-bottom: 2px solid transparent;
-    transition: border-color 0.2s, color 0.2s;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 999px;
+    transition: background-color 0.2s, color 0.2s;
     white-space: nowrap;
   }
 
-  .nav-link:hover {
-    color: white;
-    border-bottom-color: white;
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+    text-decoration: none;
   }
 
-  /* Hamburger — sadece mobilde görünür */
+  .nav-cta {
+    margin-left: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--color-amber);
+    color: var(--color-night);
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    transition: transform 0.2s var(--ease-out), background-color 0.2s;
+  }
+
+  .nav-cta:hover {
+    color: var(--color-night);
+    background: #ffa21f;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
   .nav-toggle,
   .nav-toggle-label {
     display: none;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
+    .header-container {
+      padding: 0 var(--space-md);
+    }
+
     .nav-toggle-label {
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 5px;
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       cursor: pointer;
-      padding: 10px;
+      padding: 12px;
     }
 
     .nav-toggle-label span {
       display: block;
       height: 2px;
       width: 100%;
-      background-color: white;
+      background-color: #fff;
       border-radius: 2px;
       transition: transform 0.25s, opacity 0.25s;
     }
 
     .site-nav {
       position: absolute;
-      top: 56px;
+      top: 64px;
       left: 0;
       right: 0;
       flex-direction: column;
       align-items: stretch;
       gap: 0;
-      background-color: var(--color-primary);
-      border-bottom: 1px solid var(--color-primary-dark);
+      background-color: var(--color-night);
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease;
     }
 
     .nav-link {
-      padding: var(--space-md);
-      border-bottom: 1px solid var(--color-primary-dark);
-      font-size: var(--font-size-base);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.05rem;
       min-height: var(--touch-target);
       display: flex;
       align-items: center;
     }
 
-    .nav-link:hover {
-      background-color: var(--color-primary-dark);
-      border-bottom-color: var(--color-primary-dark);
+    .nav-cta {
+      margin: var(--space-md) var(--space-lg) var(--space-lg);
+      text-align: center;
+      padding: 14px;
+      font-size: 1.05rem;
     }
 
-    /* Checkbox işaretliyken menüyü aç */
     .nav-toggle:checked ~ .site-nav {
-      max-height: 400px;
+      max-height: 520px;
     }
 
-    /* Hamburger → çarpı animasyonu */
     .nav-toggle:checked ~ .nav-toggle-label span:nth-child(1) {
       transform: translateY(7px) rotate(45deg);
     }

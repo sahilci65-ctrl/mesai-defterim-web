@@ -28,7 +28,7 @@ Her hesaplayıcı sayfası kendi URL'inde yaşar (SEO'nun temel kuralı — tek 
 
 | URL | Sayfa | Hedef aramalar |
 |---|---|---|
-| / | Ana sayfa: kısa tanıtım + 5 hesaplayıcı kartı + uygulama tanıtım bölümü | mesai defterim, maaş hesaplama araçları |
+| / | Ana sayfa (tanıtım): video arka planlı kahraman, bordro karşılaştırma örneği, nasıl çalışır, hesaplanan kalemler, gizlilik, 5 hesaplayıcı, SSS (FAQPage), uygulama kutusu | mesai defterim, maaş hesaplama araçları |
 | /kidem-tazminati-hesaplama | Kıdem tazminatı hesaplayıcı | kıdem tazminatı hesaplama, kıdem tazminatı nasıl hesaplanır |
 | /ihbar-tazminati-hesaplama | İhbar tazminatı hesaplayıcı | ihbar tazminatı hesaplama, ihbar süresi |
 | /net-brut-maas-hesaplama | Net-brüt çevirici | net brüt maaş hesaplama, brütten nete |
@@ -69,7 +69,10 @@ Her sayfanın en altında bağımsızlık beyanı (Play ret dersimiz, burada da 
 
 - Kimlik uygulamayla ortak: lacivert temel, para/sonuç yeşili, uyarı kırmızısı — `design/` klasöründeki uygulama ekran görüntüleri renk referansıdır. Kullanıcı siteden uygulamaya geçtiğinde aynı ürünün devamını hissetmeli.
 - Mobil öncelikli: trafiğin büyük çoğunluğu telefondan gelecek. Hesaplayıcı formları tek sütun, büyük girdi alanları (min 48px dokunma), gövde yazısı min 16px.
-- Sayfa yapısı sade ve hızlı; animasyon ve süs minimum. Güven veren, "resmi görünmeyen ama ciddi" ton — abartılı pazarlama dili yok.
+- **Görsel dil (Ara 2026 yenilemesi, ayrıntı: `docs/superpowers/specs/2026-12-26-tanitim-sitesi-design.md`):** gece laciverti #0D1D40, mürekkep laciverti #242B7D (uygulama), vardiya turuncusu #EE8A00 (ek kazanç vurgusu), para yeşili #1E7B34. Başlıklar Bricolage Grotesque (`public/fonts`, kendi sunucumuzdan, tek harici aile), gövde sistem fontu. Değerler `global.css` + `tokens.ts`'te.
+- **Hareket bilinçli ve ölçülü:** ana sayfa bir tanıtım sayfasıdır. Kahraman bölümünde Higgsfield ile üretilmiş insansız, 5 sn'lik sessiz döngü video (`public/video`, WebM ~125 KB + MP4 yedeği) ve telefon çerçevesinde gerçek uygulama ekranı. Video sayfa yüklendikten SONRA iner, önce poster görünür; `prefers-reduced-motion` ya da veri tasarrufu açıksa hiç inmez; ekrandan çıkınca durur; "Videoyu durdur" düğmesi vardır. Kaydırınca beliren bölümler `[data-reveal]` (BaseLayout'taki küçük IntersectionObserver); JS yoksa içerik olduğu gibi görünür. Animasyon kütüphanesi YOK.
+- Uygulama ekranları `public/img/ekran-*-{360,540}.webp`: mobil depodaki `design/app-store-ekran-goruntuleri/6.7` görsellerinden kırpılır. App Store rozeti iPhone sürümü yayına girene kadar EKLENMEZ (yalnız "iPhone sürümü yakında" yazılır).
+- Güven veren, "resmi görünmeyen ama ciddi" ton — abartılı pazarlama dili yok.
 - Karanlık desen YASAK: pop-up, geri sayım, "son şans" dili, zorla bildirim izni — hiçbiri olmaz. Güven, bu sitenin tek pazarlamasıdır.
 
 ## 8. Yapım sırası

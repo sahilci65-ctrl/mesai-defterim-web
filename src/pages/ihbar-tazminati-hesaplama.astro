@@ -95,7 +95,7 @@ const relatedTools = [
     resultLabel="Tahmini İhbar Tazminatı (Net):"
     resultValue="TL 0,00"
   >
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="calc-stack">
       <div>
         <label for="gross-notice">Aylık Brüt Maaş (TL)</label><br />
         <input
@@ -105,7 +105,7 @@ const relatedTools = [
           min="0"
           step="100"
           value="45000"
-          style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; min-height: 48px;"
+          class="field-input"
         />
       </div>
 
@@ -119,33 +119,33 @@ const relatedTools = [
           max="50"
           step="0.5"
           value="5"
-          style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; min-height: 48px;"
+          class="field-input"
         />
       </div>
 
-      <div style="background: #f5f5f5; padding: 1rem; border-radius: 6px; border: 1px solid #ddd; font-size: 0.95rem;">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+      <div class="breakdown">
+        <div class="bd-row">
           <span>İhbar Süresi:</span>
-          <strong id="notice-weeks">0</strong> <span style="margin-left: 0.25rem;">hafta</span>
+          <strong id="notice-weeks">0</strong> <span class="bd-unit">hafta</span>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <div class="bd-row">
           <span>Haftalık Ücret:</span>
           <strong id="weekly-rate">TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <div class="bd-row">
           <span>Brüt Tazminat:</span>
           <strong id="gross-notice-amount">TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #dc2626;">
+        <div class="bd-row bd-deduct">
           <span>Gelir Vergisi:</span>
           <strong id="tax-notice">-TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #dc2626;">
+        <div class="bd-row bd-deduct">
           <span>Damga Vergisi:</span>
           <strong id="stamp-notice">-TL 0,00</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 2px solid #ddd; color: #10b981; font-size: 1.1rem;">
-          <span style="font-weight: bold;">Net Tazminat:</span>
+        <div class="bd-row bd-total">
+          <span class="bd-strong">Net Tazminat:</span>
           <strong id="net-notice">TL 0,00</strong>
         </div>
       </div>

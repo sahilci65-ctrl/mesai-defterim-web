@@ -1,70 +1,151 @@
 ---
-// Bağımsızlık beyanı — her sayfanın sonunda
+// Alt bilgi — her sayfanın sonunda: bağımsızlık beyanı + site haritası
 export interface Props {
   // true ise hukuki uyuşmazlık yönlendirmesi de gösterilir (SSS'li sayfalar)
   legalNote?: boolean;
 }
 
 const { legalNote = false } = Astro.props;
+const year = new Date().getFullYear();
 ---
 
-<footer class="disclaimer">
-  <div class="disclaimer-container">
-    {legalNote && (
-      <p class="disclaimer-text disclaimer-legal">
-        Bu bilgiler bilgilendirme amaçlıdır; hukuki uyuşmazlıkta ALO 170'e veya
-        bir iş hukuku avukatına başvurun.
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">
+          <img src="/img/logo-96.webp" width="40" height="40" alt="" loading="lazy" />
+          <span>Mesai Defterim</span>
+        </a>
+        <p>Vardiyalı ve saatli çalışanlar için ücretsiz mesai takip ve ücret hesaplama uygulaması.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Hesaplayıcılar">
+        <h2 class="footer-heading">Hesaplayıcılar</h2>
+        <a href="/fazla-mesai-hesaplama/">Fazla mesai</a>
+        <a href="/kidem-tazminati-hesaplama/">Kıdem tazminatı</a>
+        <a href="/ihbar-tazminati-hesaplama/">İhbar tazminatı</a>
+        <a href="/net-brut-maas-hesaplama/">Net-brüt maaş</a>
+        <a href="/resmi-tatil-mesaisi-hesaplama/">Resmi tatil mesaisi</a>
+      </nav>
+
+      <nav class="footer-nav" aria-label="Site">
+        <h2 class="footer-heading">Site</h2>
+        <a href="/">Ana sayfa</a>
+        <a href="/#nasil-calisir">Nasıl çalışır</a>
+        <a href="/gizlilik/">Gizlilik Politikası</a>
+      </nav>
+    </div>
+
+    <div class="footer-legal">
+      {legalNote && (
+        <p class="disclaimer-text disclaimer-legal">
+          Bu bilgiler bilgilendirme amaçlıdır; hukuki uyuşmazlıkta ALO 170'e veya
+          bir iş hukuku avukatına başvurun.
+        </p>
+      )}
+      <p class="disclaimer-text">
+        Bu site bağımsız bir hesaplama aracıdır; T.C. Çalışma ve Sosyal Güvenlik
+        Bakanlığı, SGK veya herhangi bir resmi kurumla ilişkisi yoktur.
+        Hesaplamalar bilgilendirme amaçlıdır ve hukuki tavsiye yerine geçmez.
       </p>
-    )}
-    <p class="disclaimer-text">
-      Bu site bağımsız bir hesaplama aracıdır; T.C. Çalışma ve Sosyal Güvenlik
-      Bakanlığı, SGK veya herhangi bir resmi kurumla ilişkisi yoktur.
-      Hesaplamalar bilgilendirme amaçlıdır ve hukuki tavsiye yerine geçmez.
-    </p>
-    <nav class="disclaimer-links" aria-label="Alt bilgi bağlantıları">
-      <a href="/gizlilik/">Gizlilik Politikası</a>
-    </nav>
+      <p class="footer-copy">© {year} Mesai Defterim</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  .disclaimer {
-    background-color: var(--color-gray-50);
-    border-top: 1px solid var(--color-border);
-    padding: var(--space-xl) var(--space-md);
+  .site-footer {
+    background: #081431;
+    color: rgba(255, 255, 255, 0.72);
+    padding: var(--space-2xl) 0 var(--space-xl);
+    margin-top: auto;
   }
 
-  .disclaimer-container {
-    max-width: 1024px;
-    margin: 0 auto;
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .footer-logo:hover {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .footer-logo img {
+    border-radius: 10px;
+  }
+
+  .footer-brand p {
+    max-width: 34ch;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .footer-heading {
+    font-family: var(--font-family-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0;
+    margin-bottom: var(--space-sm);
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .footer-nav a {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.95rem;
+    padding: 6px 0;
+  }
+
+  .footer-nav a:hover {
+    color: #fff;
+  }
+
+  .footer-legal {
+    padding-top: var(--space-lg);
   }
 
   .disclaimer-text {
     font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
     line-height: var(--line-height-relaxed);
-    text-align: center;
+    max-width: 90ch;
+    margin-bottom: var(--space-sm);
   }
 
   .disclaimer-legal {
-    margin-bottom: var(--space-md);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text);
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
   }
 
-  .disclaimer-links {
-    margin-top: var(--space-md);
-    text-align: center;
-  }
-
-  .disclaimer-links a {
+  .footer-copy {
     font-size: var(--font-size-sm);
-    color: var(--color-primary);
-    text-decoration: none;
-    font-weight: var(--font-weight-medium);
+    color: rgba(255, 255, 255, 0.5);
+    margin: var(--space-md) 0 0;
   }
 
-  .disclaimer-links a:hover {
-    text-decoration: underline;
+  @media (min-width: 760px) {
+    .footer-top {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
   }
 </style>
